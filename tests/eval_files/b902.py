@@ -111,6 +111,45 @@ class ImplicitClassMethods:
     def __class_getitem__(cls, key): ...
 
 
+# A leading underscore keeps the name free for a keyword argument.
+class UnderscoreFirstArgs:
+    def __new__(_cls, **fields): ...
+
+    def update(_self, **fields): ...
+
+    @classmethod
+    def make(_cls, **fields): ...
+
+    def wrong_kind(_cls): ... # B902: 19, "'_cls'", "instance", "self"
+
+    @classmethod
+    def also_wrong_kind(_self): ... # B902: 24, "'_self'", "class", "cls"
+
+    def two_underscores(__self): ... # B902: 24, "'__self'", "instance", "self"
+
+
+class UnderscoreMeta(type):
+    def __new__(_metacls, name, bases, namespace, **kwargs): ...
+
+    def __call__(_cls, **kwargs): ...
+
+
+# __init_subclass__ gets the new subclass, not the class that defines it.
+class SubclassHook:
+    def __init_subclass__(subcls, **kwargs): ...
+
+    @classmethod
+    def other_classmethod(subcls): ... # B902: 26, "'subcls'", "class", "cls"
+
+
+class MetaSubclassHook(type):
+    def __init_subclass__(submetacls, **kwargs): ...
+
+
+class NotAMetaSubclassHook:
+    def __init_subclass__(submetacls): ... # B902: 26, "'submetacls'", "class", "cls"
+
+
 # enum calls _generate_next_value_ as a static method, with or without the decorator.
 class AutoName(enum.Enum):
     def _generate_next_value_(name, start, count, last_values): ...

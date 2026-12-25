@@ -3552,6 +3552,13 @@ class BugBearVisitor(ast.NodeVisitor):
                 expected_first_args = B902_SELF
                 kind = "instance"
 
+        allowed_first_args = set(expected_first_args)
+        if node.name == "__init_subclass__":
+            # It gets the new subclass, not the class that defines it.
+            allowed_first_args.add(
+                "submetacls" if expected_first_args is B902_METACLS else "subcls"
+            )
+
         args = getattr(node.args, "posonlyargs", []) + node.args.args
         vararg = node.args.vararg
         kwarg = node.args.kwarg
@@ -3573,7 +3580,8 @@ class BugBearVisitor(ast.NodeVisitor):
             actual_first_arg = "(none)"
             err_node = node
 
-        if actual_first_arg not in expected_first_args:
+        # A leading underscore keeps the name free for a keyword argument.
+        if actual_first_arg.removeprefix("_") not in allowed_first_args:
             if not actual_first_arg.startswith(("(", "*")):
                 actual_first_arg = repr(actual_first_arg)
             self.add_error(

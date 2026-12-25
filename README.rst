@@ -638,8 +638,10 @@ instance methods, and ``cls`` for class methods (which includes ``__new__``
 and ``__init_subclass__``) or instance methods of metaclasses (detected as
 classes inheriting from ``type``, ``ABCMeta``, ``EnumMeta`` or ``EnumType``, written
 either bare or dotted such as ``abc.ABCMeta``). Class methods of metaclasses can
-use ``metacls``, ``mcs`` or ``mcls``. ``_generate_next_value_`` isn't
-checked, since ``enum`` calls it as a static method even without the decorator.
+use ``metacls``, ``mcs`` or ``mcls``. A leading underscore, as in ``_cls``, is
+allowed, and ``__init_subclass__`` can also use ``subcls`` (``submetacls`` in a
+metaclass). ``_generate_next_value_`` isn't checked, since ``enum`` calls it as a
+static method even without the decorator.
 
 .. _B903:
 
@@ -873,6 +875,9 @@ UNRELEASED
   ``except``, where it may be run only to see it raise.
 * B016: also report raising a formatted string literal, as in
   ``raise "bad value: %s" % value`` and ``raise "bad value: {}".format(value)``.
+* B902: accept a leading underscore in the first argument, as in ``_cls`` or
+  ``_self``, and accept ``subcls`` (``submetacls`` in a metaclass) in
+  ``__init_subclass__`` (#33).
 
 26.12.23
 ~~~~~~~~
